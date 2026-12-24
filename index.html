@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kraze67 — HMC Studio</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #111111;
+      --ink-2: #4a4a4a;
+      --ink-3: #808080;
+      --rule: #e4e4e4;
+      --rule-strong: #111111;
+      --kbd-border: #c8c8c8;
+      --led: #111111;
+      --qr-bg: #ffffff;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+                   "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono", Consolas,
+                   "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111111;
+      --ink: #ededed;
+      --ink-2: #a0a0a0;
+      --ink-3: #6b6b6b;
+      --rule: #262626;
+      --rule-strong: #ededed;
+      --kbd-border: #3d3d3d;
+      --led: #ededed;
+      --qr-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.65;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* Language visibility */
+    [data-lang="en"] { display: none; }
+    html[lang="en"] [data-lang="zh"] { display: none; }
+    html[lang="en"] [data-lang="en"] { display: revert; }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 28px 72px;
+    }
+
+    /* Top utility line */
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1.5px solid var(--rule-strong);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .studio-mark {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .meta-controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--ink-3);
+    }
+
+    .text-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .text-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-3);
+      cursor: pointer;
+    }
+
+    .text-btn:hover {
+      color: var(--ink);
+    }
+
+    .text-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .divider-dot {
+      color: var(--rule);
+      user-select: none;
+    }
+
+    /* Document Header */
+    .doc-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 24px;
+      padding: 36px 0 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .doc-title {
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .doc-sub {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .doc-spec {
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+    }
+
+    .schematic {
+      width: 212px;
+      display: block;
+      color: var(--ink);
+    }
+
+    /* Swiss 2-column section */
+    .sec {
+      display: grid;
+      grid-template-columns: 188px 1fr;
+      gap: 16px 36px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .sec:last-of-type {
+      border-bottom: none;
+    }
+
+    .sec-aside {
+      padding-top: 2px;
+    }
+
+    .sec-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .sec-note {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      line-height: 1.5;
+    }
+
+    /* Flat mechanical keycap notation */
+    kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 3px 5px;
+      min-width: 21px;
+      text-align: center;
+      border: 1px solid var(--kbd-border);
+      border-radius: 2px;
+      color: var(--ink);
+      background: transparent;
+      vertical-align: 1px;
+    }
+
+    .combo {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .plus {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    /* Hairline tables */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .spec-table th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+      padding: 0 12px 9px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .spec-table td {
+      padding: 11px 12px 11px 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: baseline;
+      font-size: 14px;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .spec-table .col-key {
+      width: 104px;
+      white-space: nowrap;
+    }
+
+    .spec-table .col-mode {
+      width: 108px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .spec-table .col-desc {
+      color: var(--ink-2);
+      padding-right: 0;
+    }
+
+    /* Inline note with hairline left bar */
+    .inline-note {
+      margin-top: 16px;
+      padding-left: 12px;
+      border-left: 2px solid var(--rule-strong);
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .inline-note strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Definition rows (Bluetooth Pair / Switch) */
+    .dl-rows {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dl-row {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .dl-term {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dl-def {
+      color: var(--ink-2);
+    }
+
+    /* Dash list (Wireless tips) */
+    .dash-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .dash-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    .dash-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--ink-3);
+    }
+
+    /* KeebTray layout */
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .app-lead {
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: s;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .steps li {
+      counter-increment: s;
+      position: relative;
+      padding-left: 22px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .steps li::before {
+      content: counter(s);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .steps strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+
+    .dl-link {
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+
+    .dl-link:hover {
+      opacity: 0.65;
+    }
+
+    .url-plain {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .url-plain:hover {
+      color: var(--ink);
+    }
+
+    .qr-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .qr-box {
+      padding: 5px;
+      background: var(--qr-bg);
+      border: 1px solid var(--rule);
+      line-height: 0;
+    }
+
+    .qr-box img {
+      width: 88px;
+      height: 88px;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .qr-label {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      font-family: var(--font-mono);
+    }
+
+    /* Mobile */
+    @media (max-width: 680px) {
+      .page {
+        padding: 20px 18px 56px;
+      }
+
+      .doc-header {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 26px 0 24px;
+      }
+
+      .doc-title {
+        font-size: 30px;
+      }
+
+      .schematic {
+        width: 190px;
+      }
+
+      .sec {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 24px 0;
+      }
+
+      .spec-table.mode-table,
+      .spec-table.mode-table tbody,
+      .spec-table.mode-table tr,
+      .spec-table.mode-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .spec-table.mode-table tr {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .spec-table.mode-table tr:first-child {
+        padding-top: 0;
+      }
+
+      .spec-table.mode-table tr:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .spec-table.mode-table td {
+        border-bottom: none;
+        padding: 0;
+      }
+
+      .spec-table.mode-table .col-key {
+        display: inline-block;
+        width: auto;
+        margin-right: 10px;
+      }
+
+      .spec-table.mode-table .col-mode {
+        display: inline-block;
+        width: auto;
+      }
+
+      .spec-table.mode-table .col-desc {
+        margin-top: 5px;
+      }
+
+      .dl-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+
+      .app-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .qr-col {
+        display: none;
+      }
+    }
+
+    @media print {
+      .meta-controls { display: none; }
+      .page { max-width: 100%; padding: 0; }
+      .qr-col { display: flex !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="meta-bar">
+      <div class="studio-mark">HMC Studio</div>
+      <div class="meta-controls">
+        <div class="text-toggle" role="group" aria-label="Language">
+          <button type="button" class="text-btn active" id="btn-zh" onclick="setLang('zh')">中文</button>
+          <span class="divider-dot">/</span>
+          <button type="button" class="text-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <span class="divider-dot">|</span>
+        <button type="button" class="text-btn" id="btn-theme" onclick="toggleTheme()"></button>
+      </div>
+    </header>
+
+    <section class="doc-header">
+      <div>
+        <h1 class="doc-title">Kraze67</h1>
+        <p class="doc-sub">
+          <span data-lang="zh">三模键盘快速指南</span>
+          <span data-lang="en">Tri-Mode Keyboard Quick Guide</span>
+        </p>
+        <p class="doc-spec">USB-C &middot; 2.4 GHz &middot; BLE 3CH</p>
+      </div>
+
+      <!-- Technical keycap schematic with LED indicators on Q / W / E -->
+      <svg class="schematic" viewBox="0 0 220 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Row 1: 1 2 3 -->
+        <rect x="1" y="1" width="26" height="22" rx="1.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="1"/>
+        <text x="14" y="15.5" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="10.5">1</text>
+        <rect x="31" y="1" width="26" height="22" rx="1.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="1"/>
+        <text x="44" y="15.5" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="10.5">2</text>
+        <rect x="61" y="1" width="26" height="22" rx="1.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="1"/>
+        <text x="74" y="15.5" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-family="ui-monospace, monospace" font-size="10.5">3</text>
+
+        <!-- Row 2: Q W E with LED dots -->
+        <rect x="12" y="29" width="26" height="22" rx="1.5" stroke="currentColor" stroke-width="1"/>
+        <circle cx="25" cy="34" r="1.4" fill="currentColor"/>
+        <text x="25" y="45.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">Q</text>
+
+        <rect x="42" y="29" width="26" height="22" rx="1.5" stroke="currentColor" stroke-width="1"/>
+        <circle cx="55" cy="34" r="1.4" fill="currentColor"/>
+        <text x="55" y="45.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">W</text>
+
+        <rect x="72" y="29" width="26" height="22" rx="1.5" stroke="currentColor" stroke-width="1"/>
+        <circle cx="85" cy="34" r="1.4" fill="currentColor"/>
+        <text x="85" y="45.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">E</text>
+
+        <!-- Bottom row: Space + Fn -->
+        <rect x="34" y="61" width="136" height="22" rx="1.5" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+        <text x="102" y="75.5" text-anchor="middle" fill="currentColor" fill-opacity="0.4" font-family="ui-monospace, monospace" font-size="9.5">SPACE</text>
+
+        <rect x="175" y="61" width="44" height="22" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+        <text x="197" y="75.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600">Fn</text>
+      </svg>
+    </section>
+
+    <main>
+      <!-- Connection Modes -->
+      <section class="sec">
+        <div class="sec-aside">
+          <h2 class="sec-title">
+            <span data-lang="zh">连接模式</span>
+            <span data-lang="en">Connection Modes</span>
+          </h2>
+          <p class="sec-note">
+            <span data-lang="zh">Fn 位于空格键右侧</span>
+            <span data-lang="en">Fn is right of space bar</span>
+          </p>
+        </div>
+
+        <div class="sec-body">
+          <table class="spec-table mode-table">
+            <tbody>
+              <tr>
+                <td class="col-key"><span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>Q</kbd></span></td>
+                <td class="col-mode">
+                  <span data-lang="zh">USB 有线</span>
+                  <span data-lang="en">Wired USB</span>
+                </td>
+                <td class="col-desc">
+                  <span data-lang="zh">接上数据线。Q 键灯快闪，电脑识别后约 2 秒熄灭。</span>
+                  <span data-lang="en">Connect a USB cable. Q flashes, then turns off 2 seconds after detection.</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-key"><span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>W</kbd></span></td>
+                <td class="col-mode">
+                  <span data-lang="zh">2.4G 无线</span>
+                  <span data-lang="en">2.4 GHz</span>
+                </td>
+                <td class="col-desc">
+                  <span data-lang="zh">插入配套接收器。W 键灯快闪，连上后熄灭。</span>
+                  <span data-lang="en">Plug in the receiver. W flashes while connecting, then turns off.</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-key"><span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>E</kbd></span></td>
+                <td class="col-mode">
+                  <span data-lang="zh">蓝牙通道 1</span>
+                  <span data-lang="en">Bluetooth 1</span>
+                </td>
+                <td class="col-desc">
+                  <span data-lang="zh">与 <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>1</kbd></span> 相同。三个蓝牙通道共用 E 键灯指示状态。</span>
+                  <span data-lang="en">Same as <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>1</kbd></span>. E indicates status for all three Bluetooth channels.</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="inline-note">
+            <span data-lang="zh"><strong>插线不自动切有线。</strong>无线模式下可边充边用；需要有线输入时，请按 <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>Q</kbd></span>。</span>
+            <span data-lang="en"><strong>Plugging in does not switch modes.</strong> You can charge while using wireless; press <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>Q</kbd></span> for wired input.</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Bluetooth -->
+      <section class="sec">
+        <div class="sec-aside">
+          <h2 class="sec-title">
+            <span data-lang="zh">蓝牙配对与切换</span>
+            <span data-lang="en">Bluetooth</span>
+          </h2>
+          <p class="sec-note">
+            <span data-lang="zh">长按配对 · 短按切换</span>
+            <span data-lang="en">Hold to pair · Tap to switch</span>
+          </p>
+        </div>
+
+        <div class="sec-body">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>
+                  <span data-lang="zh">通道</span>
+                  <span data-lang="en">Channel</span>
+                </th>
+                <th>
+                  <span data-lang="zh">快捷键</span>
+                  <span data-lang="en">Shortcut</span>
+                </th>
+                <th>
+                  <span data-lang="zh">设备名称</span>
+                  <span data-lang="en">Device Name</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span data-lang="zh">通道 1</span>
+                  <span data-lang="en">Channel 1</span>
+                </td>
+                <td>
+                  <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>1</kbd></span>
+                  <span style="color: var(--ink-3); margin: 0 4px;">/</span>
+                  <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>E</kbd></span>
+                </td>
+                <td class="mono">Kraze67_BLE0</td>
+              </tr>
+              <tr>
+                <td>
+                  <span data-lang="zh">通道 2</span>
+                  <span data-lang="en">Channel 2</span>
+                </td>
+                <td><span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>2</kbd></span></td>
+                <td class="mono">Kraze67_BLE1</td>
+              </tr>
+              <tr>
+                <td>
+                  <span data-lang="zh">通道 3</span>
+                  <span data-lang="en">Channel 3</span>
+                </td>
+                <td><span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>3</kbd></span></td>
+                <td class="mono">Kraze67_BLE2</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="dl-rows">
+            <div class="dl-row">
+              <div class="dl-term">
+                <span data-lang="zh">首次配对</span>
+                <span data-lang="en">Pair</span>
+              </div>
+              <div class="dl-def">
+                <span data-lang="zh">长按对应组合键 3 秒，待 E 键灯快闪后松开；60 秒内在电脑或手机蓝牙列表中选择上方对应名称。</span>
+                <span data-lang="en">Hold the shortcut for 3 seconds and release when E flashes rapidly. Select the matching name in Bluetooth settings within 60 seconds.</span>
+              </div>
+            </div>
+            <div class="dl-row">
+              <div class="dl-term">
+                <span data-lang="zh">切换设备</span>
+                <span data-lang="en">Switch</span>
+              </div>
+              <div class="dl-def">
+                <span data-lang="zh">短按对应组合键。E 键灯慢闪表示正在回连，连上后常亮约 2 秒熄灭。每通道记住一台设备，新配对会覆盖原记录。</span>
+                <span data-lang="en">Tap the shortcut. E flashes slowly while reconnecting, then stays lit for 2 seconds. Each channel stores one device; pairing a new one replaces the previous record.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wireless Tips -->
+      <section class="sec">
+        <div class="sec-aside">
+          <h2 class="sec-title">
+            <span data-lang="zh">无线使用提示</span>
+            <span data-lang="en">Wireless Notes</span>
+          </h2>
+        </div>
+
+        <div class="sec-body">
+          <ul class="dash-list">
+            <li>
+              <span data-lang="zh">因无线信号特性，使用无线模式时尽量避免使用金属定位板。</span>
+              <span data-lang="en">Due to wireless signal characteristics, avoid using a metal plate in wireless mode.</span>
+            </li>
+            <li>
+              <span data-lang="zh">2.4G 接收器优先接 USB 2.0 接口，或用延长线放到桌面靠近键盘。</span>
+              <span data-lang="en">For 2.4 GHz, prefer a USB 2.0 port or use an extension cable to place the receiver near the keyboard.</span>
+            </li>
+            <li>
+              <span data-lang="zh">避开金属机箱遮挡，远离 USB 3.0 移动硬盘、扩展坞及其他无线接收器。</span>
+              <span data-lang="en">Keep the receiver clear of metal cases, USB 3.0 drives, docks, and other wireless receivers.</span>
+            </li>
+            <li>
+              <span data-lang="zh">偶发卡顿时先看电量，再换接口或调整接收器位置；若 W 键灯持续快闪，重插接收器并按 <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>W</kbd></span>。</span>
+              <span data-lang="en">If typing lags, check battery level and try another port. If W keeps flashing, replug the receiver and press <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>W</kbd></span>.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- KeebTray -->
+      <section class="sec">
+        <div class="sec-aside">
+          <h2 class="sec-title">KeebTray</h2>
+          <p class="sec-note">Windows 10 / 11</p>
+        </div>
+
+        <div class="sec-body">
+          <div class="app-grid">
+            <div>
+              <p class="app-lead">
+                <span data-lang="zh">用于查看无线电量与 2.4G 信号，日常打字无需安装。更换接收器时按以下步骤重新绑定：</span>
+                <span data-lang="en">Optional utility for battery level and 2.4 GHz signal strength. Not required for daily use. To pair a replacement receiver:</span>
+              </p>
+
+              <ol class="steps">
+                <li>
+                  <span data-lang="zh">键盘接有线并按 <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>Q</kbd></span>，电脑仅插入待绑定的接收器。</span>
+                  <span data-lang="en">Connect the keyboard via USB, press <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>Q</kbd></span>, and plug in only the new receiver.</span>
+                </li>
+                <li>
+                  <span data-lang="zh">点「<strong>配对接收器 → 读取两端</strong>」，核对后点「<strong>绑定接收器</strong>」（会覆盖原记录）。</span>
+                  <span data-lang="en">Select <strong>Pair Receiver → Read Both</strong>, verify both devices, and click <strong>Bind Receiver</strong> (replaces old pairing).</span>
+                </li>
+                <li>
+                  <span data-lang="zh">验证成功后按 <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>W</kbd></span> 试打。</span>
+                  <span data-lang="en">Once verified, press <span class="combo"><kbd>Fn</kbd><span class="plus">+</span><kbd>W</kbd></span> and test the keyboard.</span>
+                </li>
+              </ol>
+
+              <div class="link-row">
+                <a class="dl-link" href="https://github.com/Hiiwwy/KeebTray/releases" target="_blank" rel="noopener noreferrer">
+                  <span data-lang="zh">下载 KeebTray</span>
+                  <span data-lang="en">Download KeebTray</span>
+                </a>
+                <a class="url-plain" href="https://github.com/Hiiwwy/KeebTray/releases" target="_blank" rel="noopener noreferrer">
+                  github.com/Hiiwwy/KeebTray/releases
+                </a>
+              </div>
+            </div>
+
+            <div class="qr-col">
+              <div class="qr-box">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQAQAAAACoxAthAAADqElEQVR42u2cQY6jSBBFXxhr8GIkvJxFS/gIvZxd+ijdJwHfoI9QR8G7Xs4RsNQHwDss2fxeJGC7ajWqKozckTsSvpRkJBE/fkZi4v+2BQ5xiEMcMiMI0tWT5eehS1UmlQCpCFI1PJJIPsnPBQmSpDMkcSWczIrDAhKVnEwVkElSXBCTv0tSvr75xU35gZCjma3777/FVrBfQ1FT1KOPMLOlz5hDXseO/QqILuJoS/IWTquZvcsPLiXATzflB0P+AfgLUDmjgV2MVJJagJ0ks0xWtG7KZ4Zkkpqxz1aybSaZmdSiXfRT0tln7AGQSzm7ge3NRlJziCErHBaQyzYnG4mRmZVuymdLeG8bQIwVJtUx4Y0BZGw+yX88JLoLM1uiGiyT1MhKKNQitXCMruKwmWJgL7/cLtOyizKJ9CGXOJlt4+3dBmwL+7XpUTny327KmcUXglQVVzpKKlVZRyGpBlUQ1FE0yTvji7Zul3lCftx0/vu6y6obWjzpsuwgk+pEqlNJHWQd5PGy6ruAwmnP05HeKusomrjLk0eBJDQm1RRqIbQESWUf63yS/2TIEjBItFtTfF/CwVDaLcguRi5IZcB+3QCXJYlP8hNyGCm6C0m64TBl3qc8ANnZg4UvmJuSgUKKdOKquBd1KkILmEoSF1WedB9ZkpVgm5NZpkgmE5X50divCJVMzVQKyRvIy6ubN1UEX11UmRwypq7f7rOk2/bfu7KksbSp6OtbuOY35CrH0iaL+5dOeucJ+TJ9LVymMu/F/9bioslVAqpSqYGi8Rz5EyC/3vS8TK+Q9O5i4DChL3wbWM7wuLsLJ72SGouFB4nIo/sITR9i2qj0Np4lPW2O3PT5zdDVEZr+Ou4jV0PpbD5X6zvpfY/1iz445Lrhlud4OQiq8/n239ZSuyknXTB2V3aiLq6Qnlu2QLiup/m8y88hF3N38XGQ7XwGlnUAOzNTDfuVaWeLmDm32HYUdx5zAMQhn8tghxZ1frVxQRR1lG170aRoPOVxhWQBDJVwtgHbxP7QwC5ouNyvGXmxm/LJOMyQz5xRDWDjtiBwp7G6u3AIdwcMSUXawXHBrj+aUZ3MbAHZmfw8xcC+uV0eA7FwNLXxYI7qsXQ2qINjKtvM9V085XnU8dJMZovoQcJ5kFl2lqgEivNnKSS122UekGqWtEdD8eT1mHwY5D8vbmEeBww/Suq8/0FKL96lXQxb+XDOuJf2fJdnZhCrJh+Y+Z/BHOKQmUF+A43Nt/vYlwo2AAAAAElFTkSuQmCC" alt="KeebTray Download QR Code" />
+              </div>
+              <span class="qr-label">
+                <span data-lang="zh">扫码下载</span>
+                <span data-lang="en">Scan to download</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="doc-footer">
+      <span>HMC STUDIO</span>
+      <span>KRAZE67</span>
+    </footer>
+  </div>
+
+  <script>
+    function updateThemeLabel() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const isEn = document.documentElement.lang === 'en';
+      const btn = document.getElementById('btn-theme');
+      if (isEn) {
+        btn.textContent = isDark ? 'Light' : 'Dark';
+      } else {
+        btn.textContent = isDark ? '浅色' : '深色';
+      }
+    }
+
+    function setLang(lang) {
+      const isEn = lang === 'en';
+      document.documentElement.lang = isEn ? 'en' : 'zh-CN';
+      document.getElementById('btn-zh').classList.toggle('active', !isEn);
+      document.getElementById('btn-en').classList.toggle('active', isEn);
+      updateThemeLabel();
+      try { localStorage.setItem('kraze67_lang', lang); } catch (e) {}
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      updateThemeLabel();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('kraze67_theme', next); } catch (e) {}
+    }
+
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get('lang');
+      let savedLang = null;
+      let savedTheme = null;
+      try {
+        savedLang = localStorage.getItem('kraze67_lang');
+        savedTheme = localStorage.getItem('kraze67_theme');
+      } catch (e) {}
+
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+      if (urlLang === 'en' || urlLang === 'zh') {
+        setLang(urlLang);
+      } else if (savedLang === 'en' || savedLang === 'zh') {
+        setLang(savedLang);
+      } else if (navigator.language && !navigator.language.toLowerCase().startsWith('zh')) {
+        setLang('en');
+      } else {
+        setLang('zh');
+      }
+    })();
+  </script>
+</body>
+</html>
