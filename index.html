@@ -742,6 +742,87 @@
         </div>
       </section>
 
+      <section class="sec" id="vial">
+        <div class="sec-aside">
+          <h2 class="sec-title">
+            <span data-lang="zh">配对键码与 Vial 改键</span>
+            <span data-lang="en">Remap pairing keys</span>
+          </h2>
+          <p class="sec-note">
+            <a class="dl-link" href="https://vial.rocks/" target="_blank" rel="noopener noreferrer">
+              <span data-lang="zh">打开 Vial</span>
+              <span data-lang="en">Open Vial</span>
+            </a>
+          </p>
+        </div>
+        <div class="sec-body">
+          <p class="app-lead">
+            <span data-lang="zh">每个蓝牙通道只需设置一个键。短按切换，长按 3 秒配对。</span>
+            <span data-lang="en">Use one key per Bluetooth channel. Tap to switch or hold for 3 seconds to pair.</span>
+          </p>
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col"><span data-lang="zh">功能</span><span data-lang="en">Function</span></th>
+                <th scope="col"><span data-lang="zh">原快捷键</span><span data-lang="en">Shortcut</span></th>
+                <th scope="col"><span data-lang="zh">Vial 键码</span><span data-lang="en">Keycode</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span data-lang="zh">蓝牙 1</span><span data-lang="en">Bluetooth 1</span></td>
+                <td>Fn + 1 / Fn + E</td>
+                <td><code class="mono">0x7FFD</code></td>
+              </tr>
+              <tr>
+                <td><span data-lang="zh">蓝牙 2</span><span data-lang="en">Bluetooth 2</span></td>
+                <td>Fn + 2</td>
+                <td><code class="mono">0x7FFE</code></td>
+              </tr>
+              <tr>
+                <td><span data-lang="zh">蓝牙 3</span><span data-lang="en">Bluetooth 3</span></td>
+                <td>Fn + 3</td>
+                <td><code class="mono">0x7FFF</code></td>
+              </tr>
+              <tr>
+                <td><span data-lang="zh">USB 有线</span><span data-lang="en">Wired USB</span></td>
+                <td>Fn + Q</td>
+                <td><code class="mono">0x7FFB</code></td>
+              </tr>
+              <tr>
+                <td><span data-lang="zh">2.4G 无线</span><span data-lang="en">2.4 GHz</span></td>
+                <td>Fn + W</td>
+                <td><code class="mono">0x7FFA</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="dl-rows">
+            <strong class="sec-title">
+              <span data-lang="zh">如何把蓝牙通道 2 设到 Fn + B</span>
+              <span data-lang="en">Assign Bluetooth 2 to Fn + B</span>
+            </strong>
+            <ol class="steps">
+              <li>
+                <span data-lang="zh">接上 USB 数据线，按 <strong>Fn + Q</strong>。用 Chrome 或 Edge 打开 Vial，连接 Kraze67。若已运行 KeebTray，从「Vial 改键」进入。</span>
+                <span data-lang="en">Connect the USB cable and press <strong>Fn + Q</strong>. Open Vial in Chrome or Edge and connect to Kraze67. If KeebTray is running, use its <strong>Open Vial</strong> button.</span>
+              </li>
+              <li>
+                <span data-lang="zh">在「Keymap」中选<strong>第 1 层</strong>（Fn 层），点 <kbd>B</kbd>，选择 <strong>Any</strong>，输入 <code class="mono">0x7FFE</code> 并确认。第 0 层的 B 仍可正常打字。</span>
+                <span data-lang="en">In Keymap, select <strong>Layer 1</strong> (Fn), click <kbd>B</kbd>, choose <strong>Any</strong>, enter <code class="mono">0x7FFE</code> and confirm. B on Layer 0 still types normally.</span>
+              </li>
+              <li>
+                <span data-lang="zh">长按 <strong>Fn + B</strong> 3 秒，E 键灯快闪后松开，在设备上选择 <span class="mono">Kraze67_BLE1</span>。以后短按 Fn + B 即可切回。</span>
+                <span data-lang="en">Hold <strong>Fn + B</strong> for 3 seconds. When E flashes rapidly, release the keys and select <span class="mono">Kraze67_BLE1</span> on your device. Tap Fn + B to switch back later.</span>
+              </li>
+            </ol>
+          </div>
+          <p class="inline-note">
+            <span data-lang="zh">请保留一个 USB 模式键。<code class="mono">0x7FFC</code> 会清除当前蓝牙通道的绑定，正常配对无需使用。<code class="mono">0x7FFA</code> 只切换到 2.4G，绑定新接收器请用 <a class="dl-link" href="#keebtray">KeebTray</a>。</span>
+            <span data-lang="en">Keep a key for USB mode. <code class="mono">0x7FFC</code> clears the current Bluetooth pairing. Skip it for normal pairing. <code class="mono">0x7FFA</code> only switches to 2.4 GHz. Use <a class="dl-link" href="#keebtray">KeebTray</a> to pair a new receiver.</span>
+          </p>
+        </div>
+      </section>
+
       <!-- Wireless Tips -->
       <section class="sec">
         <div class="sec-aside">
@@ -774,7 +855,7 @@
       </section>
 
       <!-- KeebTray -->
-      <section class="sec">
+      <section class="sec" id="keebtray">
         <div class="sec-aside">
           <h2 class="sec-title">KeebTray</h2>
           <p class="sec-note">Windows 10 / 11</p>
